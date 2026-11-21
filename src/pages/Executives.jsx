@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Mail, User, MessageCircle, Loader2, Landmark, Scale, Gavel } from 'lucide-react';
+import { Mail, User, MessageCircle, Loader2, Landmark, Scale, Gavel, Users } from 'lucide-react';
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
+import PageHeader from '../components/page';
 
 function ExecutiveCard({ exec }) {
   const [imgError, setImgError] = useState(false);
@@ -64,85 +65,83 @@ export default function Executives() {
   const currentExecs = executives.filter(e => e.isCurrent === true);
   const pastExecs = executives.filter(e => e.isCurrent === false);
 
-  // Group current executives by their official Arm of Government
-  // (Includes fallbacks in case old data was saved as just "Executive" etc.)
   const executiveArm = currentExecs.filter(e => e.arm === 'Student Executive Council' || e.arm === 'Executive');
   const legislativeArm = currentExecs.filter(e => e.arm === 'Students Senate House' || e.arm === 'Legislative');
   const judicialArm = currentExecs.filter(e => e.arm === 'Students Judiciary Council' || e.arm === 'Judicial');
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
-      <h1 className="text-3xl md:text-4xl font-bold text-fupre-navy mb-2">SUG Leadership</h1>
-      <p className="text-gray-600 mb-10">Meet the leaders serving the FUPRE student body.</p>
-
-      {/* CURRENT EXECUTIVES */}
-      {currentExecs.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-xl shadow-sm border">
-          <p className="text-gray-500">Executive data is currently being updated. Check back soon!</p>
-        </div>
-      ) : (
-        <div className="space-y-16">
-          {/* Student Executive Council */}
-          {executiveArm.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-6 border-b pb-2">
-                <Landmark className="text-fupre-gold" size={24} />
-                <h2 className="text-2xl font-bold text-fupre-navy">Student Executive Council (SEC)</h2>
-              </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {executiveArm.map(e => <ExecutiveCard key={e.id} exec={e} />)}
-              </div>
-            </div>
-          )}
-
-          {/* Students Senate House */}
-          {legislativeArm.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-6 border-b pb-2">
-                <Scale className="text-fupre-gold" size={24} />
-                <h2 className="text-2xl font-bold text-fupre-navy">Students Senate House (SSH)</h2>
-              </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {legislativeArm.map(e => <ExecutiveCard key={e.id} exec={e} />)}
-              </div>
-            </div>
-          )}
-
-          {/* Students Judiciary Council */}
-          {judicialArm.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-6 border-b pb-2">
-                <Gavel className="text-fupre-gold" size={24} />
-                <h2 className="text-2xl font-bold text-fupre-navy">Students Judiciary Council (SJC)</h2>
-              </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {judicialArm.map(e => <ExecutiveCard key={e.id} exec={e} />)}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* PAST EXECUTIVES */}
-      {pastExecs.length > 0 && (
-        <div className="mt-20 border-t pt-10">
-          <h2 className="text-2xl font-bold text-fupre-navy mb-6">Past Executives Archive</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 opacity-75 grayscale hover:grayscale-0 transition duration-500">
-            {pastExecs.map(e => (
-              <div key={e.id} className="bg-white rounded-xl shadow-sm border p-4 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden">
-                   {e.photo ? <img src={e.photo} className="w-full h-full object-cover" /> : <User size={24} className="m-auto mt-3 text-gray-400" />}
-                </div>
-                <div>
-                  <p className="font-bold text-gray-800 text-sm leading-tight">{e.name}</p>
-                  <p className="text-xs text-fupre-navy font-semibold">{e.position}</p>
-                  <p className="text-[10px] text-gray-500 mt-1">{e.tenure} Tenure</p>
-                </div>
-              </div>
-            ))}
+    <div className="pb-10">
+      <PageHeader 
+        title="SUG Leadership" 
+        subtitle="Meet the dedicated leaders serving the FUPRE student body across all three arms of government." 
+        icon={Users} 
+      />
+      
+      <div className="max-w-6xl mx-auto px-4 -mt-16 relative z-20">
+        {currentExecs.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-xl shadow-lg border">
+            <p className="text-gray-500">Executive data is currently being updated. Check back soon!</p>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="space-y-16">
+            {executiveArm.length > 0 && (
+              <div className="bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-100">
+                <div className="flex items-center gap-3 mb-8 border-b pb-4">
+                  <Landmark className="text-fupre-gold" size={32} />
+                  <h2 className="text-2xl md:text-3xl font-bold text-fupre-navy">Student Executive Council (SEC)</h2>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {executiveArm.map(e => <ExecutiveCard key={e.id} exec={e} />)}
+                </div>
+              </div>
+            )}
+
+            {legislativeArm.length > 0 && (
+              <div className="bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-100">
+                <div className="flex items-center gap-3 mb-8 border-b pb-4">
+                  <Scale className="text-fupre-gold" size={32} />
+                  <h2 className="text-2xl md:text-3xl font-bold text-fupre-navy">Students Senate House (SSH)</h2>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {legislativeArm.map(e => <ExecutiveCard key={e.id} exec={e} />)}
+                </div>
+              </div>
+            )}
+
+            {judicialArm.length > 0 && (
+              <div className="bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-100">
+                <div className="flex items-center gap-3 mb-8 border-b pb-4">
+                  <Gavel className="text-fupre-gold" size={32} />
+                  <h2 className="text-2xl md:text-3xl font-bold text-fupre-navy">Students Judiciary Council (SJC)</h2>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {judicialArm.map(e => <ExecutiveCard key={e.id} exec={e} />)}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {pastExecs.length > 0 && (
+          <div className="mt-20 border-t pt-10">
+            <h2 className="text-2xl font-bold text-fupre-navy mb-6">Past Executives Archive</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 opacity-75 grayscale hover:grayscale-0 transition duration-500">
+              {pastExecs.map(e => (
+                <div key={e.id} className="bg-white rounded-xl shadow-sm border p-4 flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden">
+                     {e.photo ? <img src={e.photo} className="w-full h-full object-cover" /> : <User size={24} className="m-auto mt-3 text-gray-400" />}
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-800 text-sm leading-tight">{e.name}</p>
+                    <p className="text-xs text-fupre-navy font-semibold">{e.position}</p>
+                    <p className="text-[10px] text-gray-500 mt-1">{e.tenure} Tenure</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
