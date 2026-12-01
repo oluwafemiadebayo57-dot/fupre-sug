@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Mail, User, MessageCircle, Loader2, Landmark, Scale, Gavel, Users, Instagram, Linkedin, Music } from 'lucide-react';
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
-import PageHeader from '../components/PageHeader'; // Change to './page' if you renamed it!
+import PageHeader from '../components/page'; // Change to './page' if you renamed it!
 
 function ExecutiveCard({ exec }) {
   const [imgError, setImgError] = useState(false);
