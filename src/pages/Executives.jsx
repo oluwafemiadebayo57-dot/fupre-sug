@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Mail, User, MessageCircle, Loader2, Landmark, Scale, Gavel, Users } from 'lucide-react';
+import { Mail, User, MessageCircle, Loader2, Landmark, Scale, Gavel, Users, Instagram, Linkedin, Music } from 'lucide-react';
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
-import PageHeader from '../components/page';
+import PageHeader from '../components/PageHeader'; // Change to './page' if you renamed it!
 
 function ExecutiveCard({ exec }) {
   const [imgError, setImgError] = useState(false);
@@ -25,15 +25,32 @@ function ExecutiveCard({ exec }) {
         {exec.level && exec.department && (
           <p className="text-xs text-gray-500 mt-1">{exec.level} — {exec.department}</p>
         )}
-        <div className="flex items-center gap-4 mt-auto pt-3">
+        
+        {/* Social & Contact Icons */}
+        <div className="flex flex-wrap items-center gap-3 mt-auto pt-3 border-t mt-3">
           {exec.email && (
-            <a href={`mailto:${exec.email}`} className="text-fupre-navy hover:text-fupre-gold text-xs flex items-center gap-1 font-medium transition">
-              <Mail size={14} /> Email
+            <a href={`mailto:${exec.email}`} className="text-gray-500 hover:text-fupre-navy transition" title="Email">
+              <Mail size={16} />
             </a>
           )}
           {exec.whatsapp && (
-            <a href={`https://wa.me/${exec.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-green-600 hover:text-green-800 text-xs flex items-center gap-1 font-medium transition">
-              <MessageCircle size={14} /> WhatsApp
+            <a href={`https://wa.me/${exec.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-green-500 hover:text-green-700 transition" title="WhatsApp">
+              <MessageCircle size={16} />
+            </a>
+          )}
+          {exec.instagram && (
+            <a href={exec.instagram} target="_blank" rel="noopener noreferrer" className="text-pink-600 hover:text-pink-800 transition" title="Instagram">
+              <Instagram size={16} />
+            </a>
+          )}
+          {exec.linkedin && (
+            <a href={exec.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 transition" title="LinkedIn">
+              <Linkedin size={16} />
+            </a>
+          )}
+          {exec.tiktok && (
+            <a href={exec.tiktok} target="_blank" rel="noopener noreferrer" className="text-black hover:text-gray-700 transition" title="TikTok">
+              <Music size={16} />
             </a>
           )}
         </div>
@@ -65,9 +82,18 @@ export default function Executives() {
   const currentExecs = executives.filter(e => e.isCurrent === true);
   const pastExecs = executives.filter(e => e.isCurrent === false);
 
-  const executiveArm = currentExecs.filter(e => e.arm === 'Student Executive Council' || e.arm === 'Executive');
-  const legislativeArm = currentExecs.filter(e => e.arm === 'Students Senate House' || e.arm === 'Legislative');
-  const judicialArm = currentExecs.filter(e => e.arm === 'Students Judiciary Council' || e.arm === 'Judicial');
+  // Group current executives by their official Arm of Government AND sort by Display Order
+  const executiveArm = currentExecs
+    .filter(e => e.arm === 'Student Executive Council' || e.arm === 'Executive')
+    .sort((a, b) => (a.displayOrder || 99) - (b.displayOrder || 99));
+
+  const legislativeArm = currentExecs
+    .filter(e => e.arm === 'Students Senate House' || e.arm === 'Legislative')
+    .sort((a, b) => (a.displayOrder || 99) - (b.displayOrder || 99));
+
+  const judicialArm = currentExecs
+    .filter(e => e.arm === 'Students Judiciary Council' || e.arm === 'Judicial')
+    .sort((a, b) => (a.displayOrder || 99) - (b.displayOrder || 99));
 
   return (
     <div className="pb-10">
