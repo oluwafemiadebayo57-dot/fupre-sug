@@ -145,9 +145,14 @@ export default function AdminDashboard() {
         const rolesQuery = query(collection(db, "roles"));
         setRolesList((await getDocs(rolesQuery)).docs.map(doc => ({ docId: doc.id, ...doc.data() })));
 
-        const execQuery = query(collection(db, "executives"), orderBy("displayOrder", "asc"));
-        setExecsList((await getDocs(execQuery)).docs.map(doc => ({ docId: doc.id, ...doc.data() })));
-
+        // Fetch all executives without orderBy to prevent hiding old documents
+        const execSnapshot = await getDocs(collection(db, "executives"));
+        const execsData = execSnapshot.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        
+        // Sort them in JavaScript (gives missing orders a default of 99)
+        execsData.sort((a, b) => (a.displayOrder || 99) - (b.displayOrder || 99));
+        setExecsList(execsData);
+        
         const settingsSnap = await getDoc(doc(db, "settings", "contact"));
         if (settingsSnap.exists()) setSiteSettings(settingsSnap.data());
       } catch (error) {
